@@ -1,0 +1,627 @@
+body {
+  margin: 0;
+  background: #111;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 20px;
+}
+
+.main-container {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr 1.2fr;
+  gap: 15px;
+  height: 90vh;
+}
+
+.left-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.middle-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.right-column {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.frame {
+  border: 1px solid #ccc;
+  padding: 15px;
+  background: #222;
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+}
+
+.frame-1 {
+  flex: 1;
+}
+
+.frame-2 {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.frame-3 {
+  flex: 1;
+}
+
+.frame-4 {
+  flex: 1;
+  overflow-y: auto;
+}
+
+.frame-title {
+  font-weight: bold;
+  margin-bottom: 12px;
+  color: #1e88e5;
+  font-size: 15px;
+  border-bottom: 1px solid #444;
+  padding-bottom: 8px;
+}
+
+img {
+  max-width: 100%;
+  max-height: 100%;
+  display: block;
+  object-fit: contain;
+  margin: 10px auto;
+}
+
+.btn {
+  padding: 10px 14px;
+  background: #1e88e5;
+  border: none;
+  border-radius: 4px;
+  color: white;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 500;
+  transition: background 0.2s;
+}
+
+.btn:hover:not(:disabled) {
+  background: #1565c0;
+}
+
+.btn:disabled {
+  background: #555;
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.btn-full {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.placeholder {
+  opacity: 0.6;
+  font-size: 13px;
+  margin-top: 10px;
+  text-align: center;
+  padding: 20px;
+}
+
+.file-input-wrapper {
+  margin-top: 10px;
+}
+
+input[type="file"] {
+  color: white;
+  margin-bottom: 10px;
+  font-size: 12px;
+}
+
+/* Tab buttons */
+.tab-buttons {
+  display: flex;
+  gap: 5px;
+  margin-bottom: 15px;
+  border-bottom: 1px solid #444;
+}
+
+.tab-btn {
+  padding: 8px 12px;
+  background: #333;
+  border: none;
+  color: #aaa;
+  cursor: pointer;
+  font-size: 12px;
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+  transition: all 0.2s;
+}
+
+.tab-btn:hover {
+  color: white;
+}
+
+.tab-btn.active {
+  color: #1e88e5;
+  border-bottom-color: #1e88e5;
+  background: transparent;
+}
+
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+/* Function sections */
+.function-section {
+  margin-bottom: 20px;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #444;
+}
+
+.function-section:last-child {
+  border-bottom: none;
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+.section-title {
+  font-weight: bold;
+  margin-bottom: 10px;
+  color: #4fc3f7;
+  font-size: 13px;
+}
+
+/* Slider styles */
+.slider-container {
+  margin: 12px 0;
+}
+
+.slider-container label {
+  display: block;
+  margin-bottom: 8px;
+  font-size: 12px;
+  color: #bbb;
+}
+
+.slider {
+  width: 100%;
+  height: 6px;
+  background: #444;
+  outline: none;
+  border-radius: 3px;
+  -webkit-appearance: none;
+}
+
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  background: #1e88e5;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: background 0.3s;
+}
+
+.slider::-webkit-slider-thumb:hover {
+  background: #1565c0;
+}
+
+.slider::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  background: #1e88e5;
+  cursor: pointer;
+  border-radius: 50%;
+  border: none;
+  transition: background 0.3s;
+}
+
+.slider::-moz-range-thumb:hover {
+  background: #1565c0;
+}
+
+.slider:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+#thresholdValue {
+  display: inline-block;
+  background: #1e88e5;
+  color: white;
+  padding: 2px 8px;
+  border-radius: 3px;
+  font-weight: bold;
+  min-width: 35px;
+  text-align: center;
+}
+
+/* Channel buttons */
+.channel-buttons-vertical {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.btn-red {
+  background: #e53935 !important;
+}
+
+.btn-red:hover:not(:disabled) {
+  background: #c62828 !important;
+}
+
+.btn-green {
+  background: #43a047 !important;
+}
+
+.btn-green:hover:not(:disabled) {
+  background: #2e7d32 !important;
+}
+
+.btn-blue {
+  background: #1e88e5 !important;
+}
+
+.btn-blue:hover:not(:disabled) {
+  background: #1565c0 !important;
+}
+
+.btn-alpha {
+  background: linear-gradient(135deg, #6c757d 0%, #495057 100%) !important;
+}
+
+.btn-alpha:hover:not(:disabled) {
+  background: linear-gradient(135deg, #5a6268 0%, #343a40 100%) !important;
+}
+
+/* Alpha channel */
+.alpha-info {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background-color: #f8f9fa;
+  border-radius: 5px;
+  font-size: 0.85em;
+  text-align: center;
+  color: #333;
+}
+
+.alpha-warning {
+  margin-top: 10px;
+  padding: 8px 12px;
+  background-color: #fff3cd;
+  border: 1px solid #ffc107;
+  border-radius: 5px;
+  color: #856404;
+  font-size: 0.85em;
+  text-align: center;
+}
+
+/* Matrix input */
+.matrix-input {
+  width: 100%;
+  height: 100px;
+  padding: 8px;
+  background: #1a1a1a;
+  color: #4fc3f7;
+  border: 1px solid #444;
+  border-radius: 4px;
+  font-size: 11px;
+  font-family: "Courier New", monospace;
+  resize: vertical;
+  margin-bottom: 8px;
+}
+
+.matrix-input::placeholder {
+  color: #666;
+}
+
+/* Submatrix buttons */
+.submatrix-buttons {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+/* Stats container */
+.stats-container {
+  margin-top: 12px;
+  padding: 12px;
+  background: #1a1a1a;
+  border-radius: 4px;
+  border: 1px solid #444;
+}
+
+.stat-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid #333;
+  font-size: 12px;
+}
+
+.stat-item:last-child {
+  border-bottom: none;
+}
+
+.stat-label {
+  color: #aaa;
+  font-weight: 500;
+}
+
+.stat-value {
+  color: #4fc3f7;
+  font-weight: bold;
+  font-family: "Courier New", monospace;
+}
+
+/* Matrix display */
+.matrix-display {
+  margin-top: 12px;
+  padding: 12px;
+  background: #1a1a1a;
+  border-radius: 4px;
+  border: 1px solid #444;
+}
+
+.matrix-title {
+  color: #4fc3f7;
+  font-weight: bold;
+  margin-bottom: 8px;
+  font-size: 12px;
+}
+
+.matrix-content {
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  color: #bbb;
+  white-space: pre;
+  overflow-x: auto;
+  background: #0a0a0a;
+  padding: 8px;
+  border-radius: 3px;
+  line-height: 1.4;
+}
+
+/* Scrollbar */
+.middle-column::-webkit-scrollbar,
+.frame-2::-webkit-scrollbar,
+.frame-4::-webkit-scrollbar {
+  width: 8px;
+}
+
+.middle-column::-webkit-scrollbar-track,
+.frame-2::-webkit-scrollbar-track,
+.frame-4::-webkit-scrollbar-track {
+  background: #1a1a1a;
+}
+
+.middle-column::-webkit-scrollbar-thumb,
+.frame-2::-webkit-scrollbar-thumb,
+.frame-4::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 4px;
+}
+
+.middle-column::-webkit-scrollbar-thumb:hover,
+.frame-2::-webkit-scrollbar-thumb:hover,
+.frame-4::-webkit-scrollbar-thumb:hover {
+  background: #777;
+}
+/* Histogram display styles */
+.histogram-display {
+  margin-top: 15px;
+  padding: 15px;
+  background: #1a1a1a;
+  border-radius: 4px;
+  border: 1px solid #444;
+  max-height: 500px;
+  overflow-y: auto;
+}
+
+.histogram-section {
+  margin-bottom: 20px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #333;
+}
+
+.histogram-section:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.histogram-title {
+  color: #4fc3f7;
+  font-weight: bold;
+  margin-bottom: 12px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.histogram-chart {
+  width: 100%;
+  overflow-x: auto;
+  background: #0a0a0a;
+  padding: 10px;
+  border-radius: 3px;
+}
+
+.histogram-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 10px;
+  font-family: "Courier New", monospace;
+}
+
+.histogram-table th,
+.histogram-table td {
+  padding: 4px 6px;
+  text-align: center;
+  border: 1px solid #333;
+}
+
+.histogram-table th {
+  background: #2a2a2a;
+  color: #4fc3f7;
+  font-weight: bold;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+.histogram-table td {
+  color: #bbb;
+}
+
+.histogram-table tr:hover {
+  background: #1e1e1e;
+}
+
+.histogram-bar {
+  display: inline-block;
+  background: linear-gradient(90deg, #1e88e5 0%, #4fc3f7 100%);
+  height: 14px;
+  border-radius: 2px;
+  min-width: 2px;
+  vertical-align: middle;
+}
+
+.histogram-value {
+  color: #4fc3f7;
+  font-weight: bold;
+  margin-left: 5px;
+}
+
+.histogram-stats {
+  margin-top: 10px;
+  padding: 10px;
+  background: #0a0a0a;
+  border-radius: 3px;
+  font-size: 11px;
+}
+
+.histogram-stats-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 4px 0;
+  color: #aaa;
+}
+
+.histogram-stats-value {
+  color: #4fc3f7;
+  font-weight: bold;
+}
+
+/* Scrollbar for histogram */
+.histogram-display::-webkit-scrollbar {
+  width: 8px;
+}
+
+.histogram-display::-webkit-scrollbar-track {
+  background: #0a0a0a;
+}
+
+.histogram-display::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 4px;
+}
+
+.histogram-display::-webkit-scrollbar-thumb:hover {
+  background: #777;
+}
+/* Histogram chart container */
+.histogram-chart-container {
+  width: 100%;
+  padding: 15px;
+  background: #0a0a0a;
+  border-radius: 4px;
+}
+
+/* Histogram bars container */
+.histogram-bars {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  height: 220px;
+  padding: 10px 0;
+  border-bottom: 2px solid #4fc3f7;
+  gap: 2px;
+  overflow-x: auto;
+  position: relative;
+}
+
+/* Individual bar container */
+.histogram-bar-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 8px;
+}
+
+/* Vertical bar */
+.histogram-bar-vertical {
+  width: 100%;
+  min-width: 6px;
+  max-width: 15px;
+  background: linear-gradient(180deg, #1e88e5 0%, #4fc3f7 100%);
+  border-radius: 2px 2px 0 0;
+  transition: all 0.3s ease;
+  cursor: pointer;
+  box-shadow: 0 -2px 5px rgba(30, 136, 229, 0.3);
+}
+
+.histogram-bar-vertical:hover {
+  opacity: 0.8;
+  transform: scaleY(1.05);
+  box-shadow: 0 -4px 10px rgba(30, 136, 229, 0.6);
+}
+
+/* Bar label (mức xám) */
+.histogram-label {
+  font-size: 8px;
+  color: #888;
+  margin-top: 4px;
+  writing-mode: horizontal-tb;
+  transform: rotate(0deg);
+  white-space: nowrap;
+}
+
+/* Scrollbar for histogram bars */
+.histogram-bars::-webkit-scrollbar {
+  height: 6px;
+}
+
+.histogram-bars::-webkit-scrollbar-track {
+  background: #1a1a1a;
+  border-radius: 3px;
+}
+
+.histogram-bars::-webkit-scrollbar-thumb {
+  background: #4fc3f7;
+  border-radius: 3px;
+}
+
+.histogram-bars::-webkit-scrollbar-thumb:hover {
+  background: #1e88e5;
+}
+
+/* Responsive: Hiển thị label xoay nếu có quá nhiều cột */
+@media (max-width: 1200px) {
+  .histogram-label {
+    font-size: 7px;
+  }
+}

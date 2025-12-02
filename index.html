@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Demo xử lý ảnh và ma trận 8 bit</title>
+    <link rel="stylesheet" href="/style.css" />
+  </head>
+  <body>
+    <div class="main-container">
+      <!-- Cột trái - Input ảnh -->
+      <div class="left-column">
+        <div class="frame frame-1">
+          <div class="frame-title">Ảnh đầu vào</div>
+
+          {% if original %}
+          <img src="/img_input/{{ original }}" alt="Ảnh gốc" />
+          <div id="alphaInfo" class="alpha-info"></div>
+          {% else %}
+          <div class="placeholder">Chưa có ảnh. Hãy tải lên ảnh.</div>
+          {% endif %}
+
+          <form
+            action="/upload"
+            method="post"
+            enctype="multipart/form-data"
+            class="file-input-wrapper"
+          >
+            <input type="file" name="image" accept="image/*" required />
+            <button class="btn" type="submit">Chọn / Tải ảnh</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Cột giữa - Chức năng -->
+      <div class="middle-column">
+        <div class="frame frame-2">
+          <div class="frame-title">Chức năng</div>
+
+          <!-- TAB CHỌN CHỦ NỘI DUNG -->
+          <div class="tab-buttons">
+            <button class="tab-btn active" onclick="switchTab('image')">
+              Ảnh
+            </button>
+            <button class="tab-btn" onclick="switchTab('matrix')">
+              Ma trận
+            </button>
+          </div>
+
+          <!-- TAB 1: XỬ LÝ ẢNH -->
+          <div id="imageTab" class="tab-content active">
+            <!-- Chức năng 1: Chuyển sang xám -->
+            <div class="function-section">
+              <div class="section-title">1. Chuyển ảnh sang xám 8-bit</div>
+              <form action="/convert" method="post">
+                <input
+                  type="hidden"
+                  name="orig_filename"
+                  value="{{ original if original else '' }}"
+                />
+                <button
+                  class="btn btn-full"
+                  type="submit"
+                  {%
+                  if
+                  not
+                  original
+                  %}disabled{%
+                  endif
+                  %}
+                >
+                  Chuyển xám
+                </button>
+              </form>
+            </div>
+
+            <!-- Chức năng 2: Chuyển sang nhị phân -->
+            <div class="function-section">
+              <div class="section-title">2. Chuyển sang ảnh nhị phân</div>
+              <div class="slider-container">
+                <label for="threshold">
+                  Ngưỡng (Threshold): <span id="thresholdValue">127</span>
+                </label>
+                <input
+                  type="range"
+                  id="threshold"
+                  class="slider"
+                  min="0"
+                  max="255"
+                  value="127"
+                  oninput="updateThreshold(this.value)"
+                />
+              </div>
+              <button
+                class="btn btn-full"
+                id="binaryBtn"
+                onclick="convertToBinary()"
+              >
+                Áp dụng nhị phân hóa
+              </button>
+            </div>
+
+            <!-- Chức năng 3: Tách kênh màu -->
+            <div class="function-section">
+              <div class="section-title">3. Tách kênh màu RGB</div>
+              <div class="channel-buttons-vertical">
+                <button
+                  class="btn btn-red btn-full"
+                  onclick="extractChannel('red')"
+                >
+                  🔴 Kênh Red
+                </button>
+                <button
+                  class="btn btn-green btn-full"
+                  onclick="extractChannel('green')"
+                >
+                  🟢 Kênh Green
+                </button>
+                <button
+                  class="btn btn-blue btn-full"
+                  onclick="extractChannel('blue')"
+                >
+                  🔵 Kênh Blue
+                </button>
+              </div>
+            </div>
+
+            <!-- Chức năng 4: Tách kênh Alpha -->
+            <div class="function-section">
+              <div class="section-title">4. Tách kênh Alpha (Transparency)</div>
+              <button
+                class="btn btn-alpha btn-full"
+                id="alphaBtn"
+                onclick="extractAlphaChannel()"
+              >
+                ⚪ Kênh Alpha
+              </button>
+              <div
+                id="alphaWarning"
+                class="alpha-warning"
+                style="display: none"
+              >
+                ⚠️ Ảnh này không có kênh Alpha (không trong suốt)
+              </div>
+            </div>
+
+            <!-- Chức năng 5: Ảnh âm bản -->
+            <div class="function-section">
+              <div class="section-title">
+                5. Chuyển ảnh xám thành ảnh âm bản
+              </div>
+              <button
+                class="btn btn-full"
+                id="negativeBtn"
+                onclick="convertToNegative()"
+              >
+                🔄 Tạo ảnh âm bản (s = 255 - r)
+              </button>
+            </div>
+
+            <!-- Chức năng 6: Biến đổi Logarit -->
+            <div class="function-section">
+              <div class="section-title">
+                6. Nâng cao chất lượng - Hàm Logarit
+              </div>
+              <div class="slider-container">
+                <label for="logConstant">
+                  Hằng số c: <span id="logConstantValue">1.6</span>
+                </label>
+                <input
+                  type="range"
+                  id="logConstant"
+                  class="slider"
+                  min="0.1"
+                  max="5"
+                  step="0.1"
+                  value="1.6"
+                  oninput="updateLogConstant(this.value)"
+                />
+              </div>
+              <div class="slider-container">
+                <label for="logBase">
+                  Cơ số log: <span id="logBaseValue">4</span>
+                </label>
+                <input
+                  type="range"
+                  id="logBase"
+                  class="slider"
+                  min="2"
+                  max="10"
+                  step="1"
+                  value="4"
+                  oninput="updateLogBase(this.value)"
+                />
+              </div>
+              <button
+                class="btn btn-full"
+                id="logBtn"
+                onclick="applyLogTransform()"
+              >
+                📈 Áp dụng biến đổi Logarit
+              </button>
+            </div>
+
+            <!-- Chức năng 7: Biến đổi Logarit ngược -->
+            <div class="function-section">
+              <div class="section-title">7. Biến đổi Logarit ngược</div>
+              <button
+                class="btn btn-full"
+                id="inverseLogBtn"
+                onclick="applyInverseLogTransform()"
+              >
+                📉 Áp dụng Logarit ngược (r = e^(s/c) - 1)
+              </button>
+            </div>
+
+            <!-- Chức năng 8: Biến đổi Gamma -->
+            <div class="function-section">
+              <div class="section-title">
+                8. Nâng cao chất lượng - Hàm mũ (Gamma)
+              </div>
+              <div class="slider-container">
+                <label for="gammaValue">
+                  Gamma (γ): <span id="gammaDisplayValue">2.5</span>
+                </label>
+                <input
+                  type="range"
+                  id="gammaValue"
+                  class="slider"
+                  min="0.1"
+                  max="3.0"
+                  step="0.1"
+                  value="2.5"
+                  oninput="updateGamma(this.value)"
+                />
+              </div>
+              <div class="slider-container">
+                <label for="gammaConstant">
+                  Hằng số c: <span id="gammaConstantValue">1.4</span>
+                </label>
+                <input
+                  type="range"
+                  id="gammaConstant"
+                  class="slider"
+                  min="0.1"
+                  max="2"
+                  step="0.1"
+                  value="1.4"
+                  oninput="updateGammaConstant(this.value)"
+                />
+              </div>
+              <button
+                class="btn btn-full"
+                id="gammaBtn"
+                onclick="applyGammaTransform()"
+              >
+                ⚡ Áp dụng biến đổi Gamma (s = c·r^γ)
+              </button>
+              <div style="margin-top: 8px; font-size: 11px; color: #aaa">
+                💡 γ < 1: Làm sáng ảnh | γ > 1: Làm tối ảnh
+              </div>
+            </div>
+
+            <!-- Chức năng 9: Kéo dãn độ tương phản -->
+            <div class="function-section">
+              <div class="section-title">
+                9. Kéo dãn độ tương phản (Contrast Stretching)
+              </div>
+              <div class="slider-container">
+                <label for="contrastRmin">
+                  r_min (min cũ): <span id="contrastRminValue">50</span>
+                </label>
+                <input
+                  type="range"
+                  id="contrastRmin"
+                  class="slider"
+                  min="0"
+                  max="255"
+                  step="1"
+                  value="50"
+                  oninput="updateContrastRmin(this.value)"
+                />
+              </div>
+              <div class="slider-container">
+                <label for="contrastRmax">
+                  r_max (max cũ): <span id="contrastRmaxValue">200</span>
+                </label>
+                <input
+                  type="range"
+                  id="contrastRmax"
+                  class="slider"
+                  min="0"
+                  max="255"
+                  step="1"
+                  value="200"
+                  oninput="updateContrastRmax(this.value)"
+                />
+              </div>
+              <div class="slider-container">
+                <label for="contrastSmin">
+                  s_min (min mới): <span id="contrastSminValue">0</span>
+                </label>
+                <input
+                  type="range"
+                  id="contrastSmin"
+                  class="slider"
+                  min="0"
+                  max="255"
+                  step="1"
+                  value="0"
+                  oninput="updateContrastSmin(this.value)"
+                />
+              </div>
+              <div class="slider-container">
+                <label for="contrastSmax">
+                  s_max (max mới): <span id="contrastSmaxValue">255</span>
+                </label>
+                <input
+                  type="range"
+                  id="contrastSmax"
+                  class="slider"
+                  min="0"
+                  max="255"
+                  step="1"
+                  value="255"
+                  oninput="updateContrastSmax(this.value)"
+                />
+              </div>
+              <button
+                class="btn btn-full"
+                id="contrastBtn"
+                onclick="applyContrastStretching()"
+              >
+                📊 Áp dụng kéo dãn tương phản
+              </button>
+              <button
+                class="btn btn-full"
+                id="autoContrastBtn"
+                onclick="autoContrastStretching()"
+                style="margin-top: 8px; background: #43a047"
+              >
+                🤖 Tự động tính [r_min, r_max]
+              </button>
+              <div style="margin-top: 8px; font-size: 11px; color: #aaa">
+                💡 Công thức: s = (r - r_min) / (r_max - r_min) × 255
+              </div>
+            </div>
+
+            <!-- Chức năng 10: Cân bằng Histogram -->
+            <div class="function-section">
+              <div class="section-title">
+                10. Cân bằng Histogram (Histogram Equalization)
+              </div>
+              <button
+                class="btn btn-full"
+                id="histogramBtn"
+                onclick="applyHistogramEqualization()"
+              >
+                📊 Cân bằng Histogram
+              </button>
+              <button
+                class="btn btn-full"
+                id="showHistogramBtn"
+                onclick="showHistogramData()"
+                style="margin-top: 8px; background: #43a047"
+              >
+                📈 Hiển thị dữ liệu Histogram
+              </button>
+              <div style="margin-top: 8px; font-size: 11px; color: #aaa">
+                💡 Cải thiện độ tương phản bằng phân bố đều các mức xám
+              </div>
+            </div>
+
+            <!-- Chức năng 11: Cắt mức cường độ sáng Loại 2 -->
+            <div class="function-section">
+              <div class="section-title">
+                11. Cắt mức cường độ sáng Loại 2 (Piecewise Linear)
+              </div>
+
+              <!-- Điểm góc trái (r1, s1) -->
+              <div style="margin-bottom: 12px; font-size: 12px; color: #4fc3f7">
+                📍 Điểm góc trái (r1, s1):
+              </div>
+
+              <div class="slider-container">
+                <label for="pwR1">
+                  r1 (input): <span id="pwR1Value">70</span>
+                </label>
+                <input
+                  type="range"
+                  id="pwR1"
+                  class="slider"
+                  min="0"
+                  max="255"
+                  step="1"
+                  value="70"
+                  oninput="updatePwR1(this.value)"
+                />
+              </div>
+
+              <div class="slider-container">
+                <label for="pwS1">
+                  s1 (output): <span id="pwS1Value">50</span>
+                </label>
+                <input
+                  type="range"
+                  id="pwS1"
+                  class="slider"
+                  min="0"
+                  max="255"
+                  step="1"
+                  value="50"
+                  oninput="updatePwS1(this.value)"
+                />
+              </div>
+
+              <!-- Điểm góc phải (r2, s2) -->
+              <div style="margin: 12px 0; font-size: 12px; color: #4fc3f7">
+                📍 Điểm góc phải (r2, s2):
+              </div>
+
+              <div class="slider-container">
+                <label for="pwR2">
+                  r2 (input): <span id="pwR2Value">180</span>
+                </label>
+                <input
+                  type="range"
+                  id="pwR2"
+                  class="slider"
+                  min="0"
+                  max="255"
+                  step="1"
+                  value="180"
+                  oninput="updatePwR2(this.value)"
+                />
+              </div>
+
+              <div class="slider-container">
+                <label for="pwS2">
+                  s2 (output): <span id="pwS2Value">200</span>
+                </label>
+                <input
+                  type="range"
+                  id="pwS2"
+                  class="slider"
+                  min="0"
+                  max="255"
+                  step="1"
+                  value="200"
+                  oninput="updatePwS2(this.value)"
+                />
+              </div>
+
+              <button
+                class="btn btn-full"
+                id="piecewiseBtn"
+                onclick="applyPiecewiseLinear()"
+              >
+                🔀 Áp dụng biến đổi phân đoạn
+              </button>
+
+              <div style="margin-top: 8px; font-size: 11px; color: #aaa">
+                💡 3 đoạn: [0→r1] nén, [r1→r2] kéo dãn, [r2→255] nén
+              </div>
+            </div>
+
+            {% if not original %}
+            <div class="placeholder" style="margin-top: 10px">
+              Hãy tải ảnh lên trước khi dùng chức năng này.
+            </div>
+            {% endif %}
+          </div>
+          <!-- KẾT THÚC TAB 1: ẢNH -->
+
+          <!-- TAB 2: XỬ LÝ MA TRẬN -->
+          <div id="matrixTab" class="tab-content">
+            <!-- Nhập ma trận thủ công -->
+            <div class="function-section">
+              <div class="section-title">Nhập ma trận thủ công</div>
+              <textarea
+                id="matrixInput"
+                class="matrix-input"
+                placeholder="Dán ma trận ở đây&#10;Ví dụ:&#10;[1 1 1 1 1 1 1 1 1 1]&#10;[1 2 2 3 1 1 1 7 2 1]&#10;..."
+              ></textarea>
+              <button class="btn btn-full" onclick="loadMatrix()">
+                📥 Tải ma trận
+              </button>
+            </div>
+
+            <!-- Trích xuất ma trận từ ảnh -->
+            <div class="function-section">
+              <div class="section-title">Trích xuất ma trận từ ảnh</div>
+              <div class="slider-container">
+                <label for="matrixMaxSize">
+                  Kích thước tối đa: <span id="matrixSizeValue">50</span>×50
+                  pixels
+                </label>
+                <input
+                  type="range"
+                  id="matrixMaxSize"
+                  class="slider"
+                  min="10"
+                  max="100"
+                  step="5"
+                  value="50"
+                  oninput="updateMatrixSize(this.value)"
+                />
+              </div>
+              <button
+                class="btn btn-full"
+                id="extractMatrixBtn"
+                onclick="extractMatrixFromImage()"
+              >
+                🖼️ Trích xuất ma trận từ ảnh
+              </button>
+              <div style="margin-top: 8px; font-size: 11px; color: #aaa">
+                💡 Ảnh sẽ được chuyển sang xám và resize nếu quá lớn
+              </div>
+            </div>
+
+            <!-- Ma trận mặc định -->
+            <div class="function-section">
+              <div class="section-title">Ma trận mặc định M (10×10)</div>
+              <button class="btn btn-full" onclick="loadDefaultMatrix()">
+                📋 Tải ma trận ví dụ
+              </button>
+            </div>
+
+            <!-- Tính toán 4 chỉ số -->
+            <div class="function-section">
+              <div class="section-title">Tính toán 4 chỉ số</div>
+              <button
+                class="btn btn-full"
+                id="matrixStatsBtn"
+                onclick="calculateMatrixStats()"
+              >
+                📊 Tính cho toàn bộ ma trận
+              </button>
+            </div>
+
+            <!-- Kiểm tra ma trận con -->
+            <div class="function-section">
+              <div class="section-title">Kiểm tra ma trận con</div>
+              <div class="submatrix-buttons">
+                <button class="btn btn-full" onclick="calculateSubmatrix('A')">
+                  Ma trận A (2:4, 2:4)
+                </button>
+                <button class="btn btn-full" onclick="calculateSubmatrix('B')">
+                  Ma trận B (7:9, 2:4)
+                </button>
+                <button class="btn btn-full" onclick="calculateSubmatrix('C')">
+                  Ma trận C (2:4, 6:8)
+                </button>
+              </div>
+            </div>
+          </div>
+          <!-- KẾT THÚC TAB 2: MA TRẬN -->
+        </div>
+      </div>
+
+      <!-- Cột phải - Output ảnh và thống kê -->
+      <div class="right-column">
+        <!-- KHUNG 3 - Ảnh đầu ra -->
+        <div class="frame frame-3">
+          <div class="frame-title">Ảnh đầu ra</div>
+
+          {% if gray %}
+          <img src="/img_output/{{ gray }}" alt="Ảnh xám" id="outputImage" />
+          {% elif binary %}
+          <img
+            src="/img_output/{{ binary }}"
+            alt="Ảnh nhị phân"
+            id="outputImage"
+          />
+          {% elif red_channel %}
+          <img
+            src="/img_output/{{ red_channel }}"
+            alt="Kênh màu đỏ"
+            id="outputImage"
+          />
+          {% elif green_channel %}
+          <img
+            src="/img_output/{{ green_channel }}"
+            alt="Kênh màu xanh lá"
+            id="outputImage"
+          />
+          {% elif blue_channel %}
+          <img
+            src="/img_output/{{ blue_channel }}"
+            alt="Kênh màu xanh dương"
+            id="outputImage"
+          />
+          {% elif alpha_channel %}
+          <img
+            src="/img_output/{{ alpha_channel }}"
+            alt="Kênh Alpha"
+            id="outputImage"
+          />
+          {% else %}
+          <div class="placeholder">Ảnh sẽ hiển thị tại đây</div>
+          {% endif %}
+        </div>
+
+        <!-- KHUNG 4 - Thống kê -->
+        <div class="frame frame-4">
+          <div class="frame-title">Thống kê</div>
+
+          <!-- Nút tính toán cho ảnh -->
+          <button class="btn btn-full" id="statsBtn" onclick="calculateStats()">
+            📊 Tính 4 chỉ số (Ảnh)
+          </button>
+
+          <!-- Thống kê ảnh -->
+          <div
+            id="statsContainer"
+            class="stats-container"
+            style="display: none"
+          >
+            <div class="stat-item">
+              <span class="stat-label">Độ sáng:</span>
+              <span id="brightnessStat" class="stat-value">-</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Độ tương phản:</span>
+              <span id="contrastStat" class="stat-value">-</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Entropy:</span>
+              <span id="entropyStat" class="stat-value">-</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Độ sắc nét:</span>
+              <span id="sharpnessStat" class="stat-value">-</span>
+            </div>
+          </div>
+
+          <!-- Thống kê ma trận -->
+          <div
+            id="matrixStatsContainer"
+            class="stats-container"
+            style="display: none"
+          >
+            <div class="stat-item">
+              <span class="stat-label">Độ sáng:</span>
+              <span id="matrixBrightness" class="stat-value">-</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Độ tương phản:</span>
+              <span id="matrixContrast" class="stat-value">-</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Entropy:</span>
+              <span id="matrixEntropy" class="stat-value">-</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-label">Độ sắc nét:</span>
+              <span id="matrixSharpness" class="stat-value">-</span>
+            </div>
+          </div>
+
+          <!-- Hiển thị histogram -->
+          <div
+            id="histogramDisplay"
+            class="histogram-display"
+            style="display: none"
+          >
+            <div class="histogram-section">
+              <div class="histogram-title">📊 Histogram Trước Xử Lý</div>
+              <div id="histogramBefore" class="histogram-chart"></div>
+            </div>
+            <div class="histogram-section">
+              <div class="histogram-title">📊 Histogram Sau Xử Lý</div>
+              <div id="histogramAfter" class="histogram-chart"></div>
+            </div>
+          </div>
+
+          <!-- Hiển thị ma trận -->
+          <div id="matrixDisplay" class="matrix-display" style="display: none">
+            <div class="matrix-title">Ma trận hiện tại:</div>
+            <div id="matrixContent" class="matrix-content"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="/script.js"></script>
+    <script>
+      setOriginalFilename("{{ original if original else '' }}");
+    </script>
+  </body>
+</html>
